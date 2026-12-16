@@ -1,0 +1,685 @@
+{
+ "aggiornato": "2026-12-16T09:16:42.243298+00:00",
+ "wallet": {
+  "0xc2e7800b5af46e6093872b177b7a5e7f0563be51": {
+   "n": 230,
+   "roi": 0.0446,
+   "roi_recente": 0.1075,
+   "win_rate": 0.557,
+   "pnl_usd": 5833302,
+   "nome": "beachboy4"
+  },
+  "0x006cc834cc092684f1b56626e23bedb3835c16ea": {
+   "n": 399,
+   "roi": 0.1691,
+   "roi_recente": 0.138,
+   "win_rate": 0.441,
+   "pnl_usd": 4488895,
+   "nome": "0x006cc834Cc092684F1B56626E23BEdB3835c16ea-1729683673397"
+  },
+  "0xdc876e6873772d38716fda7f2452a78d426d7ab6": {
+   "n": 456,
+   "roi": 0.2143,
+   "roi_recente": 0.67,
+   "win_rate": 0.566,
+   "pnl_usd": 1551687,
+   "nome": "432614799197"
+  },
+  "0xe549581668a5751c1972d3ad2d1991d900bd2d54": {
+   "n": 157,
+   "roi": 0.2232,
+   "roi_recente": 0.2243,
+   "win_rate": 0.522,
+   "pnl_usd": 4149050,
+   "nome": "Allezpapa"
+  },
+  "0x16b29c50f2439faf627209b2ac0c7bbddaa8a881": {
+   "n": 443,
+   "roi": 0.3309,
+   "roi_recente": 0.0355,
+   "win_rate": 0.549,
+   "pnl_usd": 1762995,
+   "nome": "SeriouslySirius"
+  },
+  "0x5966db1fe50763c9e3c014d756369bad07e1f804": {
+   "n": 183,
+   "roi": 0.2544,
+   "roi_recente": 0.2409,
+   "win_rate": 0.574,
+   "pnl_usd": 3878166,
+   "nome": "0x5966Db1fE50763C9e3C014d756369BAd07E1F804-1777648534241"
+  },
+  "0x6ac5bb06a9eb05641fd5e82640268b92f3ab4b6e": {
+   "n": 499,
+   "roi": 0.0522,
+   "roi_recente": 0.2287,
+   "win_rate": 0.511,
+   "pnl_usd": 1117534,
+   "nome": "Robloxlegend2008"
+  },
+  "0x67542c3219b37fd1610aad290676ff91cdbfe3bc": {
+   "n": 478,
+   "roi": 0.0897,
+   "roi_recente": 0.0589,
+   "win_rate": 0.527,
+   "pnl_usd": 1201347,
+   "nome": "gmpm2"
+  },
+  "0x57cd939930fd119067ca9dc42b22b3e15708a0fb": {
+   "n": 489,
+   "roi": 0.0884,
+   "roi_recente": 0.2745,
+   "win_rate": 0.354,
+   "pnl_usd": 655804,
+   "nome": "Supah9ga"
+  },
+  "0x0d6a1ada6d7ff785ab4b7263d9ce8e2baa85aa98": {
+   "n": 409,
+   "roi": 0.2156,
+   "roi_recente": 0.4743,
+   "win_rate": 0.482,
+   "pnl_usd": 234643,
+   "nome": "keeptheblueflagflyinghigh"
+  },
+  "0xa6a856a8c8a7f14fd9be6ae11c367c7cbb755009": {
+   "n": 400,
+   "roi": 0.0395,
+   "roi_recente": 0.0251,
+   "win_rate": 0.527,
+   "pnl_usd": 29776,
+   "nome": "BetMechanic"
+  },
+  "0x65018f9fc473f6e920b8929a375d39c26a461220": {
+   "n": 89,
+   "roi": 0.1694,
+   "roi_recente": 0.1694,
+   "win_rate": 0.528,
+   "pnl_usd": 1049456,
+   "nome": "cnyek"
+  },
+  "0xb91aeb5accc33a5f9a8615b8ed6b2d352e913987": {
+   "n": 136,
+   "roi": 0.2,
+   "roi_recente": 0.2,
+   "win_rate": 0.61,
+   "pnl_usd": 1574875,
+   "nome": "afghj2421"
+  },
+  "0x6e82b93eb57b01a63027bd0c6d2f3f04934a752c": {
+   "n": 488,
+   "roi": 0.1161,
+   "roi_recente": 0.3665,
+   "win_rate": 0.58,
+   "pnl_usd": 815367,
+   "nome": "0x6e82b93eb57b01a63027bd0c6d2f3f04934a752c"
+  },
+  "0x461f3e886dca22e561eee224d283e08b8fb47a07": {
+   "n": 119,
+   "roi": 0.0717,
+   "roi_recente": 0.0717,
+   "win_rate": 0.437,
+   "pnl_usd": 1496847,
+   "nome": "HyperLiquid0xb"
+  },
+  "0x65e4246d770fd503ea97caa47e84db7fb5aba3bd": {
+   "n": 113,
+   "roi": 0.1162,
+   "roi_recente": 0.1162,
+   "win_rate": 0.469,
+   "pnl_usd": 1475784,
+   "nome": "0x75dd80d38fa3c36c4b55836eb8cdfbde35f8b19"
+  },
+  "0xea2b4224411e723499a803ce3f4758779fb31fc6": {
+   "n": 491,
+   "roi": 0.112,
+   "roi_recente": 0.1304,
+   "win_rate": 0.444,
+   "pnl_usd": 941178,
+   "nome": "frankfrankfrank"
+  },
+  "0x51393c00184b39182f09a8a62b8549642e69a8db": {
+   "n": 478,
+   "roi": 0.1694,
+   "roi_recente": 0.0003,
+   "win_rate": 0.548,
+   "pnl_usd": 420084,
+   "nome": "4-seas"
+  },
+  "0x56280cd4cf8f902b3971338ddb04038e9dbfabbc": {
+   "n": 419,
+   "roi": 0.4069,
+   "roi_recente": 0.6267,
+   "win_rate": 0.537,
+   "pnl_usd": 1188860,
+   "nome": "Po1yamory"
+  },
+  "0x1d8a377c5020f612ce63a0a151970df64baae842": {
+   "n": 91,
+   "roi": 0.2826,
+   "roi_recente": 0.2826,
+   "win_rate": 0.626,
+   "pnl_usd": 1140728,
+   "nome": "0x1D8A377C5020f612cE63a0a151970DF64BAAE842-1761442049319"
+  },
+  "0xe30e74595517de48f1fb19f4553dd3d9f1e96b87": {
+   "n": 128,
+   "roi": 0.1144,
+   "roi_recente": 0.1144,
+   "win_rate": 0.531,
+   "pnl_usd": 1075146,
+   "nome": "0xE30E74595517de48f1FB19f4553dd3d9F1E96B87-1772612985000"
+  },
+  "0x7c37b52eb226bcb9411375ec48b0169663fb6aeb": {
+   "n": 388,
+   "roi": 0.0515,
+   "roi_recente": 0.1503,
+   "win_rate": 0.482,
+   "pnl_usd": 1857550,
+   "nome": "Diabolical-Prize"
+  },
+  "0x5fdd66ffd0325d4e8d1d86fbec50caa31770a747": {
+   "n": 155,
+   "roi": 0.0875,
+   "roi_recente": 0.076,
+   "win_rate": 0.555,
+   "pnl_usd": 1336880,
+   "nome": "juice-fruit"
+  },
+  "0x9b3dcd99eec7fe11602e6534e6302c0f318d7422": {
+   "n": 178,
+   "roi": 0.1517,
+   "roi_recente": 0.1549,
+   "win_rate": 0.551,
+   "pnl_usd": 1069069,
+   "nome": "ErnstBlofeld"
+  },
+  "0xc8b438e4a1c10643ea0ea3e59bcaadc73174f05d": {
+   "n": 473,
+   "roi": 0.1554,
+   "roi_recente": 0.3286,
+   "win_rate": 0.641,
+   "pnl_usd": 496115,
+   "nome": "gamblingdebt"
+  },
+  "0xdbdd45150249e229eb4ca8aa48a30dca21faa5de": {
+   "n": 328,
+   "roi": 0.0973,
+   "roi_recente": 0.1308,
+   "win_rate": 0.515,
+   "pnl_usd": 7630,
+   "nome": "0xdbdd45150249e229eB4cA8aa48A30Dca21Faa5de-1757094771846"
+  },
+  "0x3de4543d599ffb09386aac2eab198a295511b032": {
+   "n": 86,
+   "roi": 0.4,
+   "roi_recente": 0.4,
+   "win_rate": 0.558,
+   "pnl_usd": 978612,
+   "nome": "248188374"
+  },
+  "0x8f037a2e4fd49d11267f4ab874ab7ba745ac64d6": {
+   "n": 496,
+   "roi": 0.1301,
+   "roi_recente": 0.1474,
+   "win_rate": 0.567,
+   "pnl_usd": 1299767,
+   "nome": "Anointed-Connect"
+  },
+  "0xb889590a2fab0c810584a660518c4c020325a430": {
+   "n": 185,
+   "roi": 0.1398,
+   "roi_recente": 0.1529,
+   "win_rate": 0.584,
+   "pnl_usd": 944105,
+   "nome": "Ems123"
+  },
+  "0x054964a95e2cb3fc2105a62a1edf3da44979c052": {
+   "n": 255,
+   "roi": 0.1448,
+   "roi_recente": 0.0868,
+   "win_rate": 0.518,
+   "pnl_usd": 948499,
+   "nome": "COMEONDUDE"
+  },
+  "0x04d5524a0a5af2eca6e39e03defc261d42fe66d8": {
+   "n": 199,
+   "roi": 0.0993,
+   "roi_recente": 0.1112,
+   "win_rate": 0.523,
+   "pnl_usd": 937495,
+   "nome": "WTSA"
+  },
+  "0x15e06a47d9c665bda1703ff965ea76f8e56e8d86": {
+   "n": 327,
+   "roi": 0.1126,
+   "roi_recente": 0.2396,
+   "win_rate": 0.532,
+   "pnl_usd": 918434,
+   "nome": "Plutonium94"
+  },
+  "0x036c159d5a348058a81066a76b89f35926d4178d": {
+   "n": 239,
+   "roi": 0.1907,
+   "roi_recente": 0.1806,
+   "win_rate": 0.531,
+   "pnl_usd": 931909,
+   "nome": "HedgeMaster88"
+  },
+  "0x8b5a7da2fdf239b51b9c68a2a1a35bb156d200f2": {
+   "n": 373,
+   "roi": 0.1579,
+   "roi_recente": 0.1875,
+   "win_rate": 0.378,
+   "pnl_usd": 1424074,
+   "nome": "Joe-Biden"
+  },
+  "0x9ee8bbc36d378af72e5f6b8e2ea2eb67c05a89de": {
+   "n": 157,
+   "roi": 0.0638,
+   "roi_recente": 0.0237,
+   "win_rate": 0.401,
+   "pnl_usd": 810273,
+   "nome": "gambamaster"
+  },
+  "0x7ad71d79a3bb90d0a87a06500fa0fe11663842aa": {
+   "n": 255,
+   "roi": 0.0803,
+   "roi_recente": 0.1646,
+   "win_rate": 0.522,
+   "pnl_usd": 882570,
+   "nome": "theowalcott"
+  },
+  "0xa8e0f6cd46306617f7b9d0897fef215fb02f1dd2": {
+   "n": 377,
+   "roi": 0.1233,
+   "roi_recente": 0.1305,
+   "win_rate": 0.531,
+   "pnl_usd": 819858,
+   "nome": "Barcafanboy"
+  },
+  "0x026985b67ade7ba199698b9d7d0451a22214cb2d": {
+   "n": 452,
+   "roi": 0.0761,
+   "roi_recente": 0.1276,
+   "win_rate": 0.509,
+   "pnl_usd": 190693,
+   "nome": "Milio"
+  },
+  "0xf5201f998333d228dafba270d01d8ff82b2c0637": {
+   "n": 477,
+   "roi": 0.0368,
+   "roi_recente": 0.1228,
+   "win_rate": 0.53,
+   "pnl_usd": 48939,
+   "nome": "rbnoftg"
+  },
+  "0x45185b026c729f2caf1b01f6230db5d22e81db24": {
+   "n": 151,
+   "roi": 0.1542,
+   "roi_recente": 0.1539,
+   "win_rate": 0.563,
+   "pnl_usd": 813205,
+   "nome": "VirIntrepidus"
+  },
+  "0x43351dd7e8def5f29e5bd5954c8381c848a2fc2f": {
+   "n": 441,
+   "roi": 0.0862,
+   "roi_recente": 0.1545,
+   "win_rate": 0.576,
+   "pnl_usd": 781386,
+   "nome": "potko"
+  },
+  "0xe6a3778e5c3f93958534684ed7308b4625622f0d": {
+   "n": 385,
+   "roi": 0.0914,
+   "roi_recente": 0.1382,
+   "win_rate": 0.566,
+   "pnl_usd": 753394,
+   "nome": "0x2E9821aF10fnztro1"
+  },
+  "0x89dd49bf87c41be422927372a0b75c6ab577f662": {
+   "n": 153,
+   "roi": 0.0403,
+   "roi_recente": 0.0381,
+   "win_rate": 0.503,
+   "pnl_usd": 524387,
+   "nome": "0x8139E8F571eb4372ecc8498771f6a319Cb5bBe43-1767828467116"
+  },
+  "0x2c57db9e442ef5ffb2651f03afd551171738c94d": {
+   "n": 234,
+   "roi": 0.1178,
+   "roi_recente": 0.1223,
+   "win_rate": 0.521,
+   "pnl_usd": 764997,
+   "nome": "ZerOptimist"
+  },
+  "0xb55216ed55337cf9443139e4e5cace56426694a8": {
+   "n": 465,
+   "roi": 0.0601,
+   "roi_recente": 0.0116,
+   "win_rate": 0.514,
+   "pnl_usd": 43953,
+   "nome": "KirksCousin"
+  },
+  "0xb7271c112cbd83eb4c1ef1b554ff963604ae2a9d": {
+   "n": 428,
+   "roi": 0.1286,
+   "roi_recente": 0.2333,
+   "win_rate": 0.516,
+   "pnl_usd": 728728,
+   "nome": "Elaran1993"
+  },
+  "0x869b00cfb22f9385445ad88f914d423d27e3c625": {
+   "n": 156,
+   "roi": 0.1165,
+   "roi_recente": 0.0877,
+   "win_rate": 0.609,
+   "pnl_usd": 683715,
+   "nome": "ghostt4"
+  },
+  "0x5ae14dc9e0cf9df72de8d873dcea05aacb799fad": {
+   "n": 135,
+   "roi": 0.0708,
+   "roi_recente": 0.0708,
+   "win_rate": 0.504,
+   "pnl_usd": 676434,
+   "nome": "ohuhusos"
+  },
+  "0x4bd74aef0ee5f1ec0718890f55c15f047e28373e": {
+   "n": 94,
+   "roi": 0.1509,
+   "roi_recente": 0.1509,
+   "win_rate": 0.511,
+   "pnl_usd": 655002,
+   "nome": "tbs8t"
+  },
+  "0xef54467264cbc7ae9659e6891d3be20f99afd1ee": {
+   "n": 249,
+   "roi": 0.0915,
+   "roi_recente": 0.1445,
+   "win_rate": 0.474,
+   "pnl_usd": 606102,
+   "nome": "Cavs2"
+  },
+  "0xe5b70fd855af9258d9463992e4f1ed7987905ee3": {
+   "n": 458,
+   "roi": 0.0586,
+   "roi_recente": 0.172,
+   "win_rate": 0.445,
+   "pnl_usd": 650838,
+   "nome": "Mikal25"
+  },
+  "0x088ba59031e4bac4cc7b344581e3d908258221cc": {
+   "n": 117,
+   "roi": 0.2453,
+   "roi_recente": 0.2453,
+   "win_rate": 0.376,
+   "pnl_usd": 585450,
+   "nome": "IQdegen"
+  },
+  "0xb8e6281d22dc80e08885ebc7d819da9bf8cdd504": {
+   "n": 217,
+   "roi": 0.0752,
+   "roi_recente": 0.0846,
+   "win_rate": 0.571,
+   "pnl_usd": 630793,
+   "nome": "ball52759"
+  },
+  "0x12226b15662f2bb248b79b7b1f5fec25020d2aa7": {
+   "n": 85,
+   "roi": 0.137,
+   "roi_recente": 0.137,
+   "win_rate": 0.647,
+   "pnl_usd": 627717,
+   "nome": "OldDomin11on"
+  },
+  "0x42c99f38d2b951b0dc8e8bd5371fa80c9dd19623": {
+   "n": 392,
+   "roi": 0.0709,
+   "roi_recente": 0.0233,
+   "win_rate": 0.569,
+   "pnl_usd": 20439,
+   "nome": "TRCM"
+  },
+  "0xe18ecc345e00ee7c4f2d1f676f3dd2acb112f826": {
+   "n": 177,
+   "roi": 0.2221,
+   "roi_recente": 0.2273,
+   "win_rate": 0.616,
+   "pnl_usd": 615588,
+   "nome": "ArielFilipino"
+  },
+  "0x1057e7d3ddafc60a4aeb10a2bc5b543792449ea5": {
+   "n": 117,
+   "roi": 0.3115,
+   "roi_recente": 0.3115,
+   "win_rate": 0.769,
+   "pnl_usd": 1020139,
+   "nome": "Macks22"
+  },
+  "0xc72d7dcdb23597d143a83536fb97b1d7db7efc21": {
+   "n": 405,
+   "roi": 0.1145,
+   "roi_recente": 0.1615,
+   "win_rate": 0.602,
+   "pnl_usd": 597471,
+   "nome": "HongYunX"
+  },
+  "0x27f738fe203827445690339104aae35b20bc44b0": {
+   "n": 472,
+   "roi": 0.1819,
+   "roi_recente": 0.1469,
+   "win_rate": 0.523,
+   "pnl_usd": 138289,
+   "nome": "ic4cream"
+  },
+  "0x821d0fcf5643c18c663c8960bf79fdbc9f6d0a01": {
+   "n": 422,
+   "roi": 0.1209,
+   "roi_recente": 0.1921,
+   "win_rate": 0.469,
+   "pnl_usd": 561712,
+   "nome": "4-seass"
+  },
+  "0x447d7eb8ecb8930e7b5f353b4298e2562d905eea": {
+   "n": 236,
+   "roi": 0.1201,
+   "roi_recente": 0.0827,
+   "win_rate": 0.53,
+   "pnl_usd": 560100,
+   "nome": "GRINGOMATE"
+  },
+  "0x20d6436849f930584892730c7f96ebb2ac763856": {
+   "n": 431,
+   "roi": 0.158,
+   "roi_recente": 0.3164,
+   "win_rate": 0.527,
+   "pnl_usd": 346034,
+   "nome": "0x20D6436849F930584892730C7F96eBB2Ac763856-1768642056357"
+  },
+  "0x9ee49c02ae1ade698bf9e06d4ca271f236b8697b": {
+   "n": 80,
+   "roi": 0.1394,
+   "roi_recente": 0.1394,
+   "win_rate": 0.787,
+   "pnl_usd": 1253350,
+   "nome": "cosmicxbt"
+  },
+  "0x44c58184f89a5c2f699dc8943009cb3d75a08d45": {
+   "n": 307,
+   "roi": 0.0665,
+   "roi_recente": 0.1211,
+   "win_rate": 0.622,
+   "pnl_usd": 87498,
+   "nome": "JhonAlexanderHinestroza"
+  },
+  "0x1f7105a18d9f36aef7c83e5df210e57cf487b2e4": {
+   "n": 311,
+   "roi": 0.1226,
+   "roi_recente": 0.0891,
+   "win_rate": 0.669,
+   "pnl_usd": 423814,
+   "nome": "00XyXyzzyxzzqyej233j2j32h4h35"
+  },
+  "0x6d3c5bd13984b2de47c3a88ddc455309aab3d294": {
+   "n": 301,
+   "roi": 0.0774,
+   "roi_recente": 0.0792,
+   "win_rate": 0.542,
+   "pnl_usd": 11468,
+   "nome": "VeryLucky888"
+  },
+  "0x5e6e2c3f06686f2607b86c90e35f536e81a1be00": {
+   "n": 485,
+   "roi": 0.0659,
+   "roi_recente": 0.0132,
+   "win_rate": 0.505,
+   "pnl_usd": 429328,
+   "nome": "LYNNVISIONFAN"
+  },
+  "0x4e948fa5d984c0077bb8f0d2f8d0f7779f656243": {
+   "n": 435,
+   "roi": 0.1315,
+   "roi_recente": 0.0372,
+   "win_rate": 0.566,
+   "pnl_usd": 91989,
+   "nome": "nxyobrp"
+  },
+  "0x5257aa84944804bbb0c718814ebebeeafaca3e2a": {
+   "n": 284,
+   "roi": 0.0383,
+   "roi_recente": 0.0444,
+   "win_rate": 0.525,
+   "pnl_usd": 453759,
+   "nome": "NO-GOD-PLEASE-NO"
+  },
+  "0xa80e584e189865e8289403bd96ed52d67e816aa1": {
+   "n": 316,
+   "roi": 0.2766,
+   "roi_recente": 0.3231,
+   "win_rate": 0.456,
+   "pnl_usd": 511836,
+   "nome": "allegiant123"
+  },
+  "0x86793ad1e8f33ae23bcaf93200ec5c7bd2664659": {
+   "n": 324,
+   "roi": 0.13,
+   "roi_recente": 0.2984,
+   "win_rate": 0.519,
+   "pnl_usd": 432792,
+   "nome": "cocoandcoco"
+  },
+  "0xfc0847fe2ea938d6e2624650eb29ef8d8142a137": {
+   "n": 312,
+   "roi": 0.0331,
+   "roi_recente": 0.0397,
+   "win_rate": 0.609,
+   "pnl_usd": 39266,
+   "nome": "0xfC0847fe2Ea938D6e2624650eB29eF8d8142A137-1771999665274"
+  },
+  "0x01baeccca6daf3d1ed2b562007f1f9e7ef9cb77a": {
+   "n": 256,
+   "roi": 0.102,
+   "roi_recente": 0.1026,
+   "win_rate": 0.59,
+   "pnl_usd": 326133,
+   "nome": "knoxgold"
+  },
+  "0x5d9d41132e4b5ae88a9d5756c7c7e3ebb1b202c7": {
+   "n": 476,
+   "roi": 0.0349,
+   "roi_recente": 0.1,
+   "win_rate": 0.59,
+   "pnl_usd": 467027,
+   "nome": "ContactUsFAQ"
+  },
+  "0x160db9bb5bf012f21251a74737093bcdc36f5295": {
+   "n": 404,
+   "roi": 0.0326,
+   "roi_recente": 0.0258,
+   "win_rate": 0.609,
+   "pnl_usd": 501476,
+   "nome": "obamason"
+  },
+  "0x5bfe9469c7c4035325024c846bc530c9d29e3258": {
+   "n": 402,
+   "roi": 0.0952,
+   "roi_recente": 0.0543,
+   "win_rate": 0.6,
+   "pnl_usd": 311833,
+   "nome": "01258787xy48487484545122"
+  },
+  "0x18670d5a83b7b38d509398067c095d4c321992ca": {
+   "n": 482,
+   "roi": 0.1034,
+   "roi_recente": 0.2178,
+   "win_rate": 0.531,
+   "pnl_usd": 193141,
+   "nome": "Trapital"
+  },
+  "0x051adea0d16c85df8a8a9c7e400e0655905d1db9": {
+   "n": 356,
+   "roi": 0.2083,
+   "roi_recente": 0.1694,
+   "win_rate": 0.461,
+   "pnl_usd": 43749,
+   "nome": "LightParadox"
+  },
+  "0x7af9bac9328c7cec1f9d07786e59576b608db408": {
+   "n": 200,
+   "roi": 0.0727,
+   "roi_recente": 0.069,
+   "win_rate": 0.56,
+   "pnl_usd": 374166,
+   "nome": "0x7AF9Bac9328c7ceC1F9D07786E59576b608Db408-1771787783556"
+  },
+  "0xa797d6bd8fe6e404bb4d8e4ab3d97c38336fdede": {
+   "n": 200,
+   "roi": 0.1219,
+   "roi_recente": 0.1537,
+   "win_rate": 0.755,
+   "pnl_usd": 20823,
+   "nome": "LonnieHawkinss"
+  },
+  "0xbc1b1e935cf5a06f9378fe2b249338649dc29d59": {
+   "n": 122,
+   "roi": 0.0372,
+   "roi_recente": 0.0372,
+   "win_rate": 0.803,
+   "pnl_usd": 417395,
+   "nome": "shijiebeifacai"
+  },
+  "0x9703676286b93c2eca71ca96e8757104519a69c2": {
+   "n": 310,
+   "roi": 0.0403,
+   "roi_recente": 0.1236,
+   "win_rate": 0.465,
+   "pnl_usd": 20346,
+   "nome": "AnonymousUsername"
+  },
+  "0x2559b5bae55fc693e15896e816aae2761d8eb2e3": {
+   "n": 350,
+   "roi": 0.3688,
+   "roi_recente": 0.5806,
+   "win_rate": 0.443,
+   "pnl_usd": 53243,
+   "nome": "Venusian"
+  },
+  "0x2dc13c6bda81b202281e796953a7323de675b33c": {
+   "n": 327,
+   "roi": 0.0527,
+   "roi_recente": 0.0687,
+   "win_rate": 0.581,
+   "pnl_usd": 411786,
+   "nome": "xifutloong3"
+  },
+  "0xed61f86bb5298d2f27c21c433ce58d80b88a9aa3": {
+   "n": 198,
+   "roi": 0.0716,
+   "roi_recente": 0.0584,
+   "win_rate": 0.662,
+   "pnl_usd": 4651,
+   "nome": "ewww1"
+  }
+ }
+}
