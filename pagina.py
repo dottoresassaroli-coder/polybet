@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""
+pagina.py
+Crea la pagina per il telefono (site/index.html) a partire da pick.csv.
+Va lanciato dopo scommesse.py. Nella pagina finiscono solo i pick su carta:
+le colonne con quote giocate, puntate e risultati reali non vengono mai lette.
+
+  python pagina.py            pagina vera
+  python pagina.py esempio    site/esempio.html con pick inventati, per vedere la grafica
+"""
+
+import json
+import os
+import sys
+from datetime import timedelta
+from html import escape
+from zoneinfo import ZoneInfo
+
+import scommesse as s
+
+ROMA = ZoneInfo("Europe/Rome")
+CARTELLA_SITO = os.path.join(s.CARTELLA, "site")
+GIORNI = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"]
+
+CSS = """
+:root{--bg:#f3f5f4;--card:#fff;--ink:#16211c;--muto:#5c6b64;--linea:#dce3df;--verde:#0b6b45;--rosso:#a8322a;--avviso:#fff3d6}
+@media(prefers-color-scheme:dark){:root{--bg:#101613;--card:#1a221e;--ink:#eaf1ed;--muto:#9dada5;--linea:#2c3832;--verde:#5fd3a0;--rosso:#f08d84;--avviso:#3b3013}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:28px 0 10px}
+p{margin:6px 0}.muto{color:var(--muto);font-size:14px}
+.card{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:16px;margin:12px 0}
+.gioca{font-size:20px;font-weight:700;margin:8px 0}
+.quota{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--linea);margin-top:12px;padding-top:12px}
+.quota b{font-size:30px;color:var(--verde);font-variant-numeric:tabular-nums}
+.avviso{background:var(--avviso);border-radius:12px;padding:12px 16px;margin:12px 0}
+button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:var(--verde);color:var(--bg);font:600 16px system-ui,sans-serif}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linea)}
+.vinto{color:var(--verde)}.perso{color:var(--rosso)}[hidden]{display:none}
+"""
+
+JS = """
+const ora=Date.now();let visibili=0;
+document.querySelectorAll('[data-inizio]').forEach(e=>{const f=+e.dataset.inizio>ora;e.hidden=!f;if(f)visibili++;});
+document.getElementById('vuoto').hidden=visibili>0;
+const eta=(ora-+document.body.dataset.agg)/36e5;
+// di notte i controlli sono sospesi: si avvisa solo quando la pausa e piu lunga del normale
+if(eta>15)document.getElementById('vecchio').hidden=false;
+document.getElementById('ricarica').onclick=()=>location.replace(location.pathname+'?t='+Date.now());
+"""
+
+
+def quando(dt):
+    d = dt.astimezone(ROMA)
+    return f"{GIORNI[d.weekday()]} {d:%d/%m} ore {d:%H:%M}"
+
+
+def it(x, dec=2):
+    return f"{x:.{dec}f}".replace(".", ",")
+
+
+def scheda(r):
+    inizio = s.parse_dt(r["inizio_utc"])
+    return f"""<article class="card" data-inizio="{int(inizio.timestamp() * 1000)}">
+<p class="muto">{quando(inizio)}</p>
+<p>{escape(r["evento"])}</p>
+<p class="gioca">{escape(r["giocata_snai"])}</p>
+<p class="muto">{escape(str(r["elite_stessa_parte"]))} scommettitori vincenti a favore, {escape(str(r["elite_altra_parte"]))} contro</p>
+<div class="quota"><span>Gioca solo se SNAI paga almeno</span><b>{it(s.num(r["quota_min_snai"]))}</b></div>
+</article>"""
+
+
+def pagina(rows, adesso, n_wallet, esempio=False):
+    futuri = sorted((r for r in rows if r["stato"] == "aperto" and (s.parse_dt(r["inizio_utc"]) or adesso) > adesso),
+                    key=lambda r: r["inizio_utc"])
+    chiusi = [r for r in rows if r["stato"] in ("vinto", "perso")]
+    if chiusi:
+        vinti = sum(r["stato"] == "vinto" for r in chiusi)
+        roi = sum(s.num(r["pnl_carta_unita"]) for r in chiusi) / len(chiusi) * 100
+        riassunto = (f"<p>{len(chiusi)} pick chiusi su 300, {vinti} vinti. "
+                     f"Rendimento su carta: <b>{'+' if roi >= 0 else ''}{it(roi, 1)}%</b></p>")
+        if len(chiusi) < 300:
+            riassunto += '<p class="muto">Sotto i 300 pick il risultato dipende ancora molto dal caso.</p>'
+    else:
+        riassunto = '<p class="muto">Nessun pick chiuso. Ne servono almeno 300 per giudicare il metodo.</p>'
+    ultimi = "".join(
+        f'<li><span>{escape(r["giocata_snai"])}<br><span class="muto">{escape(r["evento"])}</span></span>'
+        f'<b class="{r["stato"]}">{r["stato"].capitalize()}</b></li>'
+        for r in sorted(chiusi, key=lambda r: r["inizio_utc"], reverse=True)[:10])
+    return f"""<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PolyBet</title><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png">
+<style>{CSS}</style></head>
+<body data-agg="{int(adesso.timestamp() * 1000)}"><main>
+<h1>PolyBet</h1>
+<p class="muto">Ultimo controllo: {quando(adesso)}</p>
+{'<p class="avviso"><b>Esempio.</b> Partite e risultati inventati, solo per vedere la grafica.</p>' if esempio else ''}
+<p class="avviso" id="vecchio" hidden>I dati sono fermi da parecchie ore: i controlli automatici potrebbero essersi bloccati.</p>
+<h2>Pick</h2>
+{"".join(scheda(r) for r in futuri)}
+<div class="card" id="vuoto"{' hidden' if futuri else ''}><p><b>Nessun pick adesso.</b></p>
+<p class="muto">Nessuna partita delle prossime {s.FINESTRA_ORE} ore supera i filtri. Non si gioca.</p></div>
+<button id="ricarica">Ricarica</button>
+<h2>Prova su carta</h2>
+{riassunto}
+<ul>{ultimi}</ul>
+<p class="muto">Scommettitori vincenti seguiti: {n_wallet}</p>
+</main><script>{JS}</script></body></html>"""
+
+
+def righe_esempio(adesso):
+    def riga(ore, evento, giocata, prezzo, quota, stato="aperto", pnl="", favore=3):
+        return {"inizio_utc": (adesso + timedelta(hours=ore)).strftime("%Y-%m-%d %H:%M"), "evento": evento,
+                "giocata_snai": giocata, "prezzo_pm": prezzo, "quota_min_snai": quota, "elite_stessa_parte": favore,
+                "elite_altra_parte": 0, "stato": stato, "pnl_carta_unita": pnl}
+    return [riga(5, "Squadra A - Squadra B", "Vittoria Squadra A", 0.45, 2.29, favore=4),
+            riga(9, "Squadra C - Squadra D", "Doppia chance contro Squadra C", 0.6, 1.72),
+            riga(-20, "Squadra E - Squadra F", "Vince Squadra E", 0.5, 2.06, "vinto", 1.0),
+            riga(-30, "Squadra G - Squadra H", "Pareggio (X)", 0.3, 3.43, "perso", -1)]
+
+
+def main():
+    esempio = len(sys.argv) > 1 and sys.argv[1] == "esempio"
+    adesso = s.ora()
+    n_wallet = 0
+    if os.path.exists(s.FILE_WALLET):
+        with open(s.FILE_WALLET, encoding="utf-8") as f:
+            n_wallet = len(json.load(f).get("wallet") or {})
+    rows = righe_esempio(adesso) if esempio else s.leggi_registro()
+    os.makedirs(CARTELLA_SITO, exist_ok=True)
+    nome = "esempio.html" if esempio else "index.html"
+    with open(os.path.join(CARTELLA_SITO, nome), "w", encoding="utf-8") as f:
+        f.write(pagina(rows, adesso, n_wallet, esempio))
+    with open(os.path.join(CARTELLA_SITO, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump({"name": "PolyBet", "short_name": "PolyBet", "start_url": "./", "display": "standalone",
+                   "background_color": "#f3f5f4", "theme_color": "#0b6b45",
+                   "icons": [{"src": "icona.png", "sizes": "512x512", "type": "image/png"}]}, f)
+    print(f"Creata site/{nome}")
+
+
+if __name__ == "__main__":
+    main()

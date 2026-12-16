@@ -1,0 +1,39 @@
+name: Controllo pick
+on:
+  workflow_dispatch:
+  schedule:
+    # orari UTC: coprono le 12-23 italiane sia d'inverno sia d'estate
+    - cron: "17 10-22 * * *"
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pick
+  cancel-in-progress: false
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests tzdata
+      - run: python -u scommesse.py
+      - run: python pagina.py
+      - name: Salva il registro
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pick.csv wallet_vincenti.json
+          git diff --cached --quiet || (git commit -m "Aggiorna registro" && git push)
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
