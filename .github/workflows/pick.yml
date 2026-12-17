@@ -1,6 +1,9 @@
 name: Controllo pick
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["*.py", ".github/workflows/pick.yml"]
   schedule:
     # orari UTC: coprono le 12-23 italiane sia d'inverno sia d'estate
     - cron: "17 10-22 * * *"
