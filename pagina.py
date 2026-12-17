@@ -34,6 +34,7 @@ p{margin:6px 0}.muto{color:var(--muto);font-size:14px}
 .card{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:16px;margin:12px 0}
 .tipo{font-weight:600;color:var(--verde);margin-top:0}
 .gioca{font-size:20px;font-weight:700;margin:8px 0}
+small{display:block;font-size:14px;font-weight:400;color:var(--muto)}
 .quota{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--linea);margin-top:12px;padding-top:12px}
 .quota b{font-size:30px;color:var(--verde);font-variant-numeric:tabular-nums}
 .avviso{background:var(--avviso);border-radius:12px;padding:12px 16px;margin:12px 0}
@@ -67,13 +68,18 @@ def it(x, dec=2):
     return f"{x:.{dec}f}".replace(".", ",")
 
 
+def spiegazione(r):
+    testo = s.spiega_giocata(r)
+    return f'<small>({escape(testo)})</small>' if testo else ""
+
+
 def scheda(r):
     inizio = s.parse_dt(r["inizio_utc"])
     return f"""<article class="card" data-inizio="{int(inizio.timestamp() * 1000)}">
 <p class="tipo">{escape(campionati.etichetta(r))}</p>
 <p class="muto">{quando(inizio)}</p>
 <p>{escape(r["evento"])}</p>
-<p class="gioca">{escape(r["giocata_snai"])}</p>
+<p class="gioca">{escape(r["giocata_snai"])}{spiegazione(r)}</p>
 <p class="muto">{escape(str(r["elite_stessa_parte"]))} scommettitori vincenti a favore, {escape(str(r["elite_altra_parte"]))} contro</p>
 <div class="quota"><span>Gioca solo se la quota è almeno</span><b>{it(s.num(r["quota_min_snai"]))}</b></div>
 </article>"""
@@ -93,7 +99,7 @@ def pagina(rows, adesso, n_wallet, esempio=False):
     else:
         riassunto = '<p class="muto">Nessun pick chiuso. Ne servono almeno 300 per giudicare il metodo.</p>'
     ultimi = "".join(
-        f'<li><span>{escape(r["giocata_snai"])}<br><span class="muto">{escape(r["evento"])}<br>{escape(campionati.etichetta(r))}</span></span>'
+        f'<li><span>{escape(r["giocata_snai"])}{spiegazione(r)}<br><span class="muto">{escape(r["evento"])}<br>{escape(campionati.etichetta(r))}</span></span>'
         f'<b class="{r["stato"]}">{r["stato"].capitalize()}</b></li>'
         for r in sorted(chiusi, key=lambda r: r["inizio_utc"], reverse=True)[:10])
     return f"""<!DOCTYPE html>
@@ -121,15 +127,18 @@ def pagina(rows, adesso, n_wallet, esempio=False):
 
 
 def righe_esempio(adesso):
-    def riga(ore, evento, giocata, prezzo, quota, stato="aperto", pnl="", favore=3):
+    def riga(ore, evento, giocata, prezzo, quota, stato="aperto", pnl="", favore=3,
+             mercato="", esito="No"):
         return {"inizio_utc": (adesso + timedelta(hours=ore)).strftime("%Y-%m-%d %H:%M"), "evento": evento,
                 "giocata_snai": giocata, "prezzo_pm": prezzo, "quota_min_snai": quota, "elite_stessa_parte": favore,
                 "elite_altra_parte": 0, "stato": stato, "pnl_carta_unita": pnl,
+                "mercato": mercato, "esito_polymarket": esito,
                 "sport": "Calcio", "paese": "Spagna", "campionato": "Copa del Rey"}
-    return [riga(5, "Squadra A - Squadra B", "Vittoria Squadra A", 0.45, 2.29, favore=4),
-            riga(9, "Squadra C - Squadra D", "Doppia chance contro Squadra C", 0.6, 1.72),
-            riga(-20, "Squadra E - Squadra F", "Vince Squadra E", 0.5, 2.06, "vinto", 1.0),
-            riga(-30, "Squadra G - Squadra H", "Pareggio (X)", 0.3, 3.43, "perso", -1)]
+    return [riga(5, "Squadra A vs. Squadra B", "Vittoria Squadra A", 0.45, 2.29, favore=4,
+                 mercato="Will Squadra A win?", esito="Yes"),
+            riga(9, "Squadra C vs. Squadra D", "Doppia chance contro Squadra C", 0.6, 1.72, mercato="Will Squadra C win?"),
+            riga(-20, "Squadra E vs. Squadra F", "Vince Squadra E", 0.5, 2.06, "vinto", 1.0),
+            riga(-30, "Squadra G vs. Squadra H", "Pareggio (X)", 0.3, 3.43, "perso", -1)]
 
 
 def main():

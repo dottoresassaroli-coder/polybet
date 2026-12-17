@@ -403,6 +403,25 @@ def giocata_snai(m, idx):
     return f"Vince {esito}"
 
 
+def spiega_giocata(r):
+    """Segno da cercare sul sito, es. '1X: Majadahonda vince o pareggia'. Vuoto se non e calcio 1X2."""
+    esito = str(r.get("esito_polymarket") or "").lower()
+    squadre = re.split(r"\s+vs\.?\s+", str(r.get("evento") or ""))
+    if not str(r.get("sport") or "").startswith("Calcio") or esito not in ("yes", "no") or len(squadre) != 2:
+        return ""
+    casa, ospite = (x.strip() for x in squadre)   # nel calcio Polymarket scrive prima chi gioca in casa
+    q, si = str(r.get("mercato") or ""), esito == "yes"
+    if "draw" in q.lower():
+        return "X: pareggio" if si else "12: vince una delle due, niente pareggio"
+    mt = re.search(r"[Ww]ill (.+?) win", q)
+    squadra = mt.group(1).strip() if mt else ""
+    if squadra == casa:
+        return f"1: vince {casa}" if si else f"X2: {ospite} vince o pareggia"
+    if squadra == ospite:
+        return f"2: vince {ospite}" if si else f"1X: {casa} vince o pareggia"
+    return ""
+
+
 def genera_pick(mercati, presenze):
     migliori = {}
     for cond, m in mercati.items():
@@ -592,6 +611,8 @@ def stampa_pick(nuovi, gia_visti):
         if campionati.etichetta(p):
             print(f"  Sport e nazione:  {campionati.etichetta(p)}")
         print(f"  Giocata:          {p['giocata_snai']}")
+        if spiega_giocata(p):
+            print(f"                    ({spiega_giocata(p)})")
         print(f"  Quota minima:     {p['quota_min_snai']}   (equa {p['quota_equa']}, prezzo Polymarket {p['prezzo_pm']})")
         print(f"  Wallet vincenti:  {p['elite_stessa_parte']} a favore, {p['elite_altra_parte']} contro, ${p['usd_elite']} investiti")
         print(f"  Puntata:          {PUNTATA_FISSA_EURO} euro, SOLO se la quota è almeno {p['quota_min_snai']}")
