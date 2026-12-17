@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.riprova.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -40,4 +40,11 @@ jobs:
         with:
           path: site
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # a volte GitHub non trova subito il file appena caricato: si riprova una volta
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: riprova
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
