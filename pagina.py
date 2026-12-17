@@ -75,7 +75,7 @@ def scheda(r):
 <p>{escape(r["evento"])}</p>
 <p class="gioca">{escape(r["giocata_snai"])}</p>
 <p class="muto">{escape(str(r["elite_stessa_parte"]))} scommettitori vincenti a favore, {escape(str(r["elite_altra_parte"]))} contro</p>
-<div class="quota"><span>Gioca solo se SNAI paga almeno</span><b>{it(s.num(r["quota_min_snai"]))}</b></div>
+<div class="quota"><span>Gioca solo se la quota è almeno</span><b>{it(s.num(r["quota_min_snai"]))}</b></div>
 </article>"""
 
 

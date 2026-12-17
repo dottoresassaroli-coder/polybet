@@ -591,11 +591,11 @@ def stampa_pick(nuovi, gia_visti):
         print(f"\n[{tag}] {p['evento']}  (inizio {ora_it} ora italiana)")
         if campionati.etichetta(p):
             print(f"  Sport e nazione:  {campionati.etichetta(p)}")
-        print(f"  Giocata SNAI:     {p['giocata_snai']}")
+        print(f"  Giocata:          {p['giocata_snai']}")
         print(f"  Quota minima:     {p['quota_min_snai']}   (equa {p['quota_equa']}, prezzo Polymarket {p['prezzo_pm']})")
         print(f"  Wallet vincenti:  {p['elite_stessa_parte']} a favore, {p['elite_altra_parte']} contro, ${p['usd_elite']} investiti")
-        print(f"  Puntata:          {PUNTATA_FISSA_EURO} euro, SOLO se SNAI paga almeno {p['quota_min_snai']}")
-    print(f"\nSe giochi un pick, scrivi in {os.path.basename(FILE_PICK)} la quota SNAI e la puntata.")
+        print(f"  Puntata:          {PUNTATA_FISSA_EURO} euro, SOLO se la quota è almeno {p['quota_min_snai']}")
+    print(f"\nSe giochi un pick, scrivi in {os.path.basename(FILE_PICK)} la quota giocata e la puntata.")
 
 
 def main():
