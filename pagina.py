@@ -16,6 +16,7 @@ from datetime import timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
+import campionati
 import scommesse as s
 
 ROMA = ZoneInfo("Europe/Rome")
@@ -31,6 +32,7 @@ main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:22px;margin:0}h2{font-size:17px;margin:28px 0 10px}
 p{margin:6px 0}.muto{color:var(--muto);font-size:14px}
 .card{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:16px;margin:12px 0}
+.tipo{font-weight:600;color:var(--verde);margin-top:0}
 .gioca{font-size:20px;font-weight:700;margin:8px 0}
 .quota{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--linea);margin-top:12px;padding-top:12px}
 .quota b{font-size:30px;color:var(--verde);font-variant-numeric:tabular-nums}
@@ -63,6 +65,7 @@ def it(x, dec=2):
 def scheda(r):
     inizio = s.parse_dt(r["inizio_utc"])
     return f"""<article class="card" data-inizio="{int(inizio.timestamp() * 1000)}">
+<p class="tipo">{escape(campionati.etichetta(r))}</p>
 <p class="muto">{quando(inizio)}</p>
 <p>{escape(r["evento"])}</p>
 <p class="gioca">{escape(r["giocata_snai"])}</p>
@@ -85,7 +88,7 @@ def pagina(rows, adesso, n_wallet, esempio=False):
     else:
         riassunto = '<p class="muto">Nessun pick chiuso. Ne servono almeno 300 per giudicare il metodo.</p>'
     ultimi = "".join(
-        f'<li><span>{escape(r["giocata_snai"])}<br><span class="muto">{escape(r["evento"])}</span></span>'
+        f'<li><span>{escape(r["giocata_snai"])}<br><span class="muto">{escape(r["evento"])}<br>{escape(campionati.etichetta(r))}</span></span>'
         f'<b class="{r["stato"]}">{r["stato"].capitalize()}</b></li>'
         for r in sorted(chiusi, key=lambda r: r["inizio_utc"], reverse=True)[:10])
     return f"""<!DOCTYPE html>
@@ -116,7 +119,8 @@ def righe_esempio(adesso):
     def riga(ore, evento, giocata, prezzo, quota, stato="aperto", pnl="", favore=3):
         return {"inizio_utc": (adesso + timedelta(hours=ore)).strftime("%Y-%m-%d %H:%M"), "evento": evento,
                 "giocata_snai": giocata, "prezzo_pm": prezzo, "quota_min_snai": quota, "elite_stessa_parte": favore,
-                "elite_altra_parte": 0, "stato": stato, "pnl_carta_unita": pnl}
+                "elite_altra_parte": 0, "stato": stato, "pnl_carta_unita": pnl,
+                "sport": "Calcio", "paese": "Spagna", "campionato": "Copa del Rey"}
     return [riga(5, "Squadra A - Squadra B", "Vittoria Squadra A", 0.45, 2.29, favore=4),
             riga(9, "Squadra C - Squadra D", "Doppia chance contro Squadra C", 0.6, 1.72),
             riga(-20, "Squadra E - Squadra F", "Vince Squadra E", 0.5, 2.06, "vinto", 1.0),

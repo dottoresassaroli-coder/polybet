@@ -34,6 +34,8 @@ except ImportError:
     print("Manca la libreria 'requests'. Installala con:  pip install requests")
     sys.exit(1)
 
+import campionati
+
 # ====================== CONFIGURAZIONE ======================
 
 # Selezione wallet
@@ -74,6 +76,7 @@ COLONNE = [
     "elite_stessa_parte", "elite_altra_parte", "usd_elite",
     "condition_id", "outcome_index", "stato", "pnl_carta_unita",
     "quota_snai_giocata", "puntata_euro", "pnl_reale_euro",
+    "sport", "paese", "campionato",
 ]
 
 # ====================== HTTP ======================
@@ -326,6 +329,7 @@ def mercati_in_arrivo():
         if not eventi:
             break
         for ev in eventi:
+            descrizione = campionati.descrivi(ev)
             for m in ev.get("markets") or []:
                 if m.get("closed"):
                     continue
@@ -345,6 +349,7 @@ def mercati_in_arrivo():
                     "evento": ev.get("title") or "", "domanda": m.get("question") or "",
                     "esiti": esiti, "prezzi": prezzi, "token": token, "inizio": inizio,
                     "event_id": str(ev.get("id") or ev.get("slug") or cond),
+                    **descrizione,
                 }
         cur = p.get("next_cursor")
         if not cur:
@@ -430,6 +435,7 @@ def genera_pick(mercati, presenze):
                 "usd_elite": round(sum(q * prezzo for q in lati[idx].values())),
                 "condition_id": cond, "outcome_index": idx, "stato": "aperto",
                 "pnl_carta_unita": "", "quota_snai_giocata": "", "puntata_euro": "", "pnl_reale_euro": "",
+                "sport": m["sport"], "paese": m["paese"], "campionato": m["campionato"],
             }
             ev = m["event_id"]
             att = migliori.get(ev)
@@ -583,6 +589,8 @@ def stampa_pick(nuovi, gia_visti):
         except Exception:
             ora_it = (inizio + timedelta(hours=1)).strftime("%d/%m %H:%M")
         print(f"\n[{tag}] {p['evento']}  (inizio {ora_it} ora italiana)")
+        if campionati.etichetta(p):
+            print(f"  Sport e nazione:  {campionati.etichetta(p)}")
         print(f"  Giocata SNAI:     {p['giocata_snai']}")
         print(f"  Quota minima:     {p['quota_min_snai']}   (equa {p['quota_equa']}, prezzo Polymarket {p['prezzo_pm']})")
         print(f"  Wallet vincenti:  {p['elite_stessa_parte']} a favore, {p['elite_altra_parte']} contro, ${p['usd_elite']} investiti")
