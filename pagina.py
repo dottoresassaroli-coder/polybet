@@ -47,9 +47,14 @@ const ora=Date.now();let visibili=0;
 document.querySelectorAll('[data-inizio]').forEach(e=>{const f=+e.dataset.inizio>ora;e.hidden=!f;if(f)visibili++;});
 document.getElementById('vuoto').hidden=visibili>0;
 const eta=(ora-+document.body.dataset.agg)/36e5;
-// di notte i controlli sono sospesi: si avvisa solo quando la pausa e piu lunga del normale
-if(eta>15)document.getElementById('vecchio').hidden=false;
-document.getElementById('ricarica').onclick=()=>location.replace(location.pathname+'?t='+Date.now());
+// di notte i controlli sono sospesi: fino a mezzogiorno una pausa lunga e normale
+if(eta>(new Date().getHours()>=12?1.5:13))document.getElementById('vecchio').hidden=false;
+const ricarica=()=>location.replace(location.pathname+'?t='+Date.now());
+document.getElementById('ricarica').onclick=ricarica;
+// dall'icona il telefono riapre la pagina gia caricata: se ha piu di 2 minuti la si riscarica
+const vecchia=()=>document.visibilityState==='visible'&&Date.now()-ora>12e4&&navigator.onLine;
+document.addEventListener('visibilitychange',()=>{if(vecchia())ricarica();});
+window.addEventListener('pageshow',()=>{if(vecchia())ricarica();});
 """
 
 
@@ -102,7 +107,7 @@ def pagina(rows, adesso, n_wallet, esempio=False):
 <h1>PolyBet</h1>
 <p class="muto">Ultimo controllo: {quando(adesso)}</p>
 {'<p class="avviso"><b>Esempio.</b> Partite e risultati inventati, solo per vedere la grafica.</p>' if esempio else ''}
-<p class="avviso" id="vecchio" hidden>I dati sono fermi da parecchie ore: i controlli automatici potrebbero essersi bloccati.</p>
+<p class="avviso" id="vecchio" hidden><b>Dati vecchi.</b> I controlli automatici sono in ritardo: potrebbero mancare dei pick e le quote minime potrebbero essere cambiate.</p>
 <h2>Pick</h2>
 {"".join(scheda(r) for r in futuri)}
 <div class="card" id="vuoto"{' hidden' if futuri else ''}><p><b>Nessun pick adesso.</b></p>
