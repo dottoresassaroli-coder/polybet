@@ -68,6 +68,10 @@ def it(x, dec=2):
     return f"{x:.{dec}f}".replace(".", ",")
 
 
+def vecchie(r):
+    return "" if r["regole"] == s.REGOLE else "<br>Vecchie regole: non conta nei 300"
+
+
 def spiegazione(r):
     testo = s.spiega_giocata(r)
     return f'<small>({escape(testo)})</small>' if testo else ""
@@ -88,7 +92,8 @@ def scheda(r):
 def pagina(rows, adesso, n_wallet, esempio=False):
     futuri = sorted((r for r in rows if r["stato"] == "aperto" and (s.parse_dt(r["inizio_utc"]) or adesso) > adesso),
                     key=lambda r: r["inizio_utc"])
-    chiusi = [r for r in rows if r["stato"] in ("vinto", "perso")]
+    finiti = [r for r in rows if r["stato"] in ("vinto", "perso")]
+    chiusi = [r for r in finiti if r["regole"] == s.REGOLE]   # i pick delle vecchie regole non contano
     if chiusi:
         vinti = sum(r["stato"] == "vinto" for r in chiusi)
         roi = sum(s.num(r["pnl_carta_unita"]) for r in chiusi) / len(chiusi) * 100
@@ -99,9 +104,9 @@ def pagina(rows, adesso, n_wallet, esempio=False):
     else:
         riassunto = '<p class="muto">Nessun pick chiuso. Ne servono almeno 300 per giudicare il metodo.</p>'
     ultimi = "".join(
-        f'<li><span>{escape(r["giocata_snai"])}{spiegazione(r)}<br><span class="muto">{escape(r["evento"])}<br>{escape(campionati.etichetta(r))}</span></span>'
+        f'<li><span>{escape(r["giocata_snai"])}{spiegazione(r)}<br><span class="muto">{escape(r["evento"])}<br>{escape(campionati.etichetta(r))}{vecchie(r)}</span></span>'
         f'<b class="{r["stato"]}">{r["stato"].capitalize()}</b></li>'
-        for r in sorted(chiusi, key=lambda r: r["inizio_utc"], reverse=True)[:10])
+        for r in sorted(finiti, key=lambda r: r["inizio_utc"], reverse=True)[:10])
     return f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -131,7 +136,7 @@ def righe_esempio(adesso):
              mercato="", esito="No"):
         return {"inizio_utc": (adesso + timedelta(hours=ore)).strftime("%Y-%m-%d %H:%M"), "evento": evento,
                 "giocata_snai": giocata, "prezzo_pm": prezzo, "quota_min_snai": quota, "elite_stessa_parte": favore,
-                "elite_altra_parte": 0, "stato": stato, "pnl_carta_unita": pnl,
+                "elite_altra_parte": 0, "stato": stato, "pnl_carta_unita": pnl, "regole": s.REGOLE,
                 "mercato": mercato, "esito_polymarket": esito,
                 "sport": "Calcio", "paese": "Spagna", "campionato": "Copa del Rey"}
     return [riga(5, "Squadra A vs. Squadra B", "Vittoria Squadra A", 0.45, 2.29, favore=4,

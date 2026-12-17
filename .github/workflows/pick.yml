@@ -18,7 +18,7 @@ concurrency:
 jobs:
   pick:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.riprova.outputs.page_url || steps.deploy.outputs.page_url }}

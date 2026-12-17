@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 try:
@@ -39,7 +40,10 @@ import campionati
 # ====================== CONFIGURAZIONE ======================
 
 # Selezione wallet
-N_CANDIDATI = 300            # quanti wallet prendere dalla classifica sports
+REGOLE = "2"                 # versione del metodo: cambiarla fa ripartire il conteggio dei pick
+N_CANDIDATI = 300            # quanti wallet prendere dalla classifica sports di sempre
+N_CANDIDATI_MESE = 500       # quanti dalla classifica dell'ultimo mese
+MAX_GIORNI_FERMO = 14        # esclude chi non scommette da piu di N giorni
 MIN_POSIZIONI = 80           # posizioni chiuse minime per considerare un wallet
 MIN_COSTO_POSIZIONE = 10     # USD: ignora posizioni micro
 MIN_ROI_LUNGO = 0.03         # ROI minimo sulle ultime 500 posizioni chiuse (3%)
@@ -65,6 +69,7 @@ MAX_PICK_PER_RUN = 10
 DATA_API = "https://data-api.polymarket.com"
 GAMMA_API = "https://gamma-api.polymarket.com"
 PAUSA_TRA_CHIAMATE = 0.25
+LETTURE_PARALLELE = 3
 CARTELLA = os.path.dirname(os.path.abspath(__file__))
 FILE_WALLET = os.path.join(CARTELLA, "wallet_vincenti.json")
 FILE_PICK = os.path.join(CARTELLA, "pick.csv")
@@ -76,7 +81,7 @@ COLONNE = [
     "elite_stessa_parte", "elite_altra_parte", "usd_elite",
     "condition_id", "outcome_index", "stato", "pnl_carta_unita",
     "quota_snai_giocata", "puntata_euro", "pnl_reale_euro",
-    "sport", "paese", "campionato",
+    "sport", "paese", "campionato", "regole",
 ]
 
 # ====================== HTTP ======================
@@ -184,21 +189,16 @@ def indirizzo(r):
 
 
 def classifica_sports():
-    out, cur = [], None
-    while len(out) < N_CANDIDATI:
-        params = {"time_period": "all", "category": "sports", "sort_by": "PNL",
-                  "limit": min(1000, N_CANDIDATI)}
-        if cur:
-            params["cursor"] = cur
-        p = get(f"{DATA_API}/v2/leaderboard", params)
-        r = righe(p)
-        if not r:
-            break
-        out.extend(r)
-        cur = cursore(p)
-        if not cur:
-            break
-    return out[:N_CANDIDATI]
+    """Candidati: i migliori di sempre piu i migliori dell'ultimo mese, senza doppioni."""
+    out = {}
+    for periodo, quanti in (("all", N_CANDIDATI), ("month", N_CANDIDATI_MESE)):
+        p = get(f"{DATA_API}/v2/leaderboard", {"time_period": periodo, "category": "sports",
+                                               "sort_by": "PNL", "limit": quanti})
+        for r in righe(p):
+            addr = indirizzo(r)
+            if addr:
+                out.setdefault(addr, r)
+    return list(out.items())
 
 
 def costo_e_pnl(pos):
@@ -236,7 +236,9 @@ def posizioni_concluse(addr):
 def valuta_wallet(addr):
     pos = posizioni_concluse(addr)
     validi = [cp for cp in map(costo_e_pnl, pos) if cp[0] >= MIN_COSTO_POSIZIONE]
-    info = {"posizioni_lette": len(pos), "posizioni_valide": len(validi)}
+    ultima = max((num(x.get("last_event_at")) for x in pos), default=0)
+    info = {"posizioni_lette": len(pos), "posizioni_valide": len(validi),
+            "giorni_fermo": (time.time() - ultima) / 86400}
     if len(validi) < MIN_POSIZIONI:
         return None, info
     costo = sum(c for c, _ in validi)
@@ -254,48 +256,56 @@ def valuta_wallet(addr):
     return stats, info
 
 
+def valuta_protetto(addr):
+    try:
+        return valuta_wallet(addr)
+    except (ErroreConnessione, RuntimeError) as e:
+        return e
+
+
 def aggiorna_wallet():
-    print(f"Ricalcolo wallet vincenti: leggo i primi {N_CANDIDATI} della classifica sports...")
     cands = classifica_sports()
     if not cands:
         print("Classifica vuota. Lancia 'python scommesse.py diagnosi' e mandami diagnosi.json.")
         sys.exit(1)
-    elite, scartati, senza_campi = {}, 0, 0
+    print(f"Ricalcolo wallet vincenti: analizzo {len(cands)} candidati, servono alcuni minuti...")
+    elite, scartati, fermi, senza_campi = {}, 0, 0, 0
     non_letti, errori_di_fila = 0, 0
-    for i, r in enumerate(cands, 1):
-        addr = indirizzo(r)
-        if not addr:
-            continue
-        try:
-            stats, info = valuta_wallet(addr)
+    esecutore = ThreadPoolExecutor(LETTURE_PARALLELE)
+    try:
+        esiti = esecutore.map(valuta_protetto, [a for a, _ in cands])
+        for i, ((addr, r), esito) in enumerate(zip(cands, esiti), 1):
+            if isinstance(esito, Exception):
+                # un guasto temporaneo non deve far perdere tutto il lavoro; se insiste, ci si ferma
+                non_letti += 1
+                errori_di_fila += 1
+                if errori_di_fila >= 5:
+                    raise esito
+                print(f"  salto {addr[:10]}: {esito}")
+                continue
             errori_di_fila = 0
-        except ErroreConnessione as e:
-            # un guasto temporaneo non deve far perdere tutto il lavoro; se insiste, ci si ferma
-            non_letti += 1
-            errori_di_fila += 1
-            if errori_di_fila >= 3:
-                raise
-            print(f"  salto {addr[:10]}: {e}")
-            continue
-        except RuntimeError as e:
-            print(f"  salto {addr[:10]}: {e}")
-            continue
-        if info["posizioni_lette"] > 0 and info["posizioni_valide"] == 0:
-            senza_campi += 1
-        if stats and stats["roi"] >= MIN_ROI_LUNGO and stats["roi_recente"] > MIN_ROI_RECENTE:
-            stats["nome"] = campo(r, "user_name", "userName", "name", "pseudonym", default="")
-            elite[addr] = stats
-        else:
-            scartati += 1
-        if i % 25 == 0:
-            print(f"  {i}/{len(cands)} analizzati, {len(elite)} promossi")
-        if i == 20 and senza_campi >= 15:
-            print("Le posizioni non hanno i campi attesi (costo/PnL). "
-                  "Lancia 'python scommesse.py diagnosi' e mandami diagnosi.json.")
-            sys.exit(1)
+            stats, info = esito
+            if info["posizioni_lette"] > 0 and info["posizioni_valide"] == 0:
+                senza_campi += 1
+            if not (stats and stats["roi"] >= MIN_ROI_LUNGO and stats["roi_recente"] > MIN_ROI_RECENTE):
+                scartati += 1
+            elif info["giorni_fermo"] > MAX_GIORNI_FERMO:
+                fermi += 1
+            else:
+                stats["nome"] = campo(r, "user_name", "userName", "name", "pseudonym", default="")
+                elite[addr] = stats
+            if i % 50 == 0:
+                print(f"  {i}/{len(cands)} analizzati, {len(elite)} promossi")
+            if i == 20 and senza_campi >= 15:
+                print("Le posizioni non hanno i campi attesi (costo/PnL). "
+                      "Lancia 'python scommesse.py diagnosi' e mandami diagnosi.json.")
+                sys.exit(1)
+    finally:
+        esecutore.shutdown(wait=False, cancel_futures=True)
     with open(FILE_WALLET, "w", encoding="utf-8") as f:
-        json.dump({"aggiornato": ora().isoformat(), "wallet": elite}, f, indent=1)
-    print(f"Wallet vincenti: {len(elite)} (scartati {scartati}). Salvati in {os.path.basename(FILE_WALLET)}")
+        json.dump({"aggiornato": ora().isoformat(), "regole": REGOLE, "wallet": elite}, f, indent=1)
+    print(f"Wallet vincenti: {len(elite)} (scartati {scartati}, bravi ma fermi {fermi}). "
+          f"Salvati in {os.path.basename(FILE_WALLET)}")
     if non_letti:
         print(f"Attenzione: {non_letti} wallet non letti per errori di rete. "
               "Per riprovare: python scommesse.py wallet")
@@ -307,7 +317,8 @@ def carica_wallet(forza=False):
         with open(FILE_WALLET, encoding="utf-8") as f:
             d = json.load(f)
         agg = parse_dt(d.get("aggiornato"))
-        if agg and ora() - agg < timedelta(days=GIORNI_VALIDITA_WALLET) and d.get("wallet"):
+        if agg and ora() - agg < timedelta(days=GIORNI_VALIDITA_WALLET) and d.get("wallet") \
+                and d.get("regole") == REGOLE:
             return d["wallet"]
     return aggiorna_wallet()
 
@@ -455,6 +466,7 @@ def genera_pick(mercati, presenze):
                 "condition_id": cond, "outcome_index": idx, "stato": "aperto",
                 "pnl_carta_unita": "", "quota_snai_giocata": "", "puntata_euro": "", "pnl_reale_euro": "",
                 "sport": m["sport"], "paese": m["paese"], "campionato": m["campionato"],
+                "regole": REGOLE,
             }
             ev = m["event_id"]
             att = migliori.get(ev)
@@ -470,7 +482,10 @@ def leggi_registro():
     if not os.path.exists(FILE_PICK):
         return []
     with open(FILE_PICK, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f, delimiter=";"))
+        rows = list(csv.DictReader(f, delimiter=";"))
+    for r in rows:
+        r["regole"] = r.get("regole") or "1"
+    return rows
 
 
 def scrivi_registro(rows):
@@ -532,7 +547,7 @@ def aggiorna_esiti(rows):
 
 
 def statistiche(rows):
-    chiusi = [r for r in rows if r["stato"] in ("vinto", "perso")]
+    chiusi = [r for r in rows if r["stato"] in ("vinto", "perso") and r["regole"] == REGOLE]
     print("\n=== STATISTICHE ===")
     if not chiusi:
         print("Nessun pick chiuso ancora.")
