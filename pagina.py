@@ -31,6 +31,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,san
 main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:22px;margin:0}h2{font-size:17px;margin:28px 0 10px}
 p{margin:6px 0}.muto{color:var(--muto);font-size:14px}
+.iniziata{opacity:.6}.iniziata .quota,.iniziata .muto.favore{display:none}
+.stato{display:none;font-weight:600;color:var(--muto)}.iniziata .stato{display:block}
 .card{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:16px;margin:12px 0}
 .tipo{font-weight:600;color:var(--verde);margin-top:0}
 .gioca{font-size:20px;font-weight:700;margin:8px 0}
@@ -44,9 +46,11 @@ ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-betw
 """
 
 JS = """
-const ora=Date.now();let visibili=0;
-document.querySelectorAll('[data-inizio]').forEach(e=>{const f=+e.dataset.inizio>ora;e.hidden=!f;if(f)visibili++;});
+const ora=Date.now();let visibili=0;const iniziate=document.getElementById('iniziate');
+// una partita gia cominciata non si gioca piu: resta in grigio finche non arriva il risultato
+document.querySelectorAll('[data-inizio]').forEach(e=>{if(+e.dataset.inizio>ora){visibili++;}else{e.classList.add('iniziata');iniziate.appendChild(e);}});
 document.getElementById('vuoto').hidden=visibili>0;
+document.getElementById('titolo-iniziate').hidden=!iniziate.children.length;
 const eta=(ora-+document.body.dataset.agg)/36e5;
 // di notte i controlli sono sospesi: fino a mezzogiorno una pausa lunga e normale
 if(eta>(new Date().getHours()>=12?1.5:13))document.getElementById('vecchio').hidden=false;
@@ -84,14 +88,15 @@ def scheda(r):
 <p class="muto">{quando(inizio)}</p>
 <p>{escape(r["evento"])}</p>
 <p class="gioca">{escape(r["giocata_snai"])}{spiegazione(r)}</p>
-<p class="muto">{escape(str(r["elite_stessa_parte"]))} scommettitori vincenti a favore, {escape(str(r["elite_altra_parte"]))} contro</p>
+<p class="stato">Iniziata: in attesa del risultato</p>
+<p class="muto favore">{escape(str(r["elite_stessa_parte"]))} scommettitori vincenti a favore, {escape(str(r["elite_altra_parte"]))} contro</p>
 <div class="quota"><span>Gioca solo se la quota è almeno</span><b>{it(s.num(r["quota_min_snai"]))}</b></div>
 </article>"""
 
 
 def pagina(rows, adesso, n_wallet, esempio=False):
-    futuri = sorted((r for r in rows if r["stato"] == "aperto" and (s.parse_dt(r["inizio_utc"]) or adesso) > adesso),
-                    key=lambda r: r["inizio_utc"])
+    aperti = sorted((r for r in rows if r["stato"] == "aperto"), key=lambda r: r["inizio_utc"])
+    futuri = [r for r in aperti if (s.parse_dt(r["inizio_utc"]) or adesso) > adesso]
     finiti = [r for r in rows if r["stato"] in ("vinto", "perso")]
     chiusi = [r for r in finiti if r["regole"] == s.REGOLE]   # i pick delle vecchie regole non contano
     if chiusi:
@@ -120,9 +125,11 @@ def pagina(rows, adesso, n_wallet, esempio=False):
 {'<p class="avviso"><b>Esempio.</b> Partite e risultati inventati, solo per vedere la grafica.</p>' if esempio else ''}
 <p class="avviso" id="vecchio" hidden><b>Dati vecchi.</b> I controlli automatici sono in ritardo: potrebbero mancare dei pick e le quote minime potrebbero essere cambiate.</p>
 <h2>Pick</h2>
-{"".join(scheda(r) for r in futuri)}
+{"".join(scheda(r) for r in aperti)}
 <div class="card" id="vuoto"{' hidden' if futuri else ''}><p><b>Nessun pick adesso.</b></p>
 <p class="muto">Nessuna partita delle prossime {s.FINESTRA_ORE} ore supera i filtri. Non si gioca.</p></div>
+<h2 id="titolo-iniziate" hidden>Partite in corso</h2>
+<div id="iniziate"></div>
 <button id="ricarica">Ricarica</button>
 <h2>Prova su carta</h2>
 {riassunto}
@@ -139,7 +146,8 @@ def righe_esempio(adesso):
                 "elite_altra_parte": 0, "stato": stato, "pnl_carta_unita": pnl, "regole": s.REGOLE,
                 "mercato": mercato, "esito_polymarket": esito,
                 "sport": "Calcio", "paese": "Spagna", "campionato": "Copa del Rey"}
-    return [riga(5, "Squadra A vs. Squadra B", "Vittoria Squadra A", 0.45, 2.29, favore=4,
+    return [riga(-1, "Squadra I vs. Squadra L", "Vince Squadra I", 0.5, 2.06, mercato="Squadra I vs. Squadra L"),
+            riga(5, "Squadra A vs. Squadra B", "Vittoria Squadra A", 0.45, 2.29, favore=4,
                  mercato="Will Squadra A win?", esito="Yes"),
             riga(9, "Squadra C vs. Squadra D", "Doppia chance contro Squadra C", 0.6, 1.72, mercato="Will Squadra C win?"),
             riga(-20, "Squadra E vs. Squadra F", "Vince Squadra E", 0.5, 2.06, "vinto", 1.0),
