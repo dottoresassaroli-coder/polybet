@@ -654,7 +654,9 @@ def main():
         print(f"Mercati vincente-partita nelle prossime {FINESTRA_ORE} ore: {len(mercati)}")
         pick = genera_pick(mercati, posizioni_elite(mercati, elite)) if mercati else []
         visti = {r["id"] for r in rows}
-        nuovi = [p for p in pick if p["id"] not in visti]
+        # una partita gia segnalata non ne riceve un altro, nemmeno sul risultato opposto
+        partite = {(r["evento"], r["inizio_utc"]) for r in rows}
+        nuovi = [p for p in pick if p["id"] not in visti and (p["evento"], p["inizio_utc"]) not in partite]
         gia = [r for r in rows if r["stato"] == "aperto" and (parse_dt(r["inizio_utc"]) or ora()) > ora()]
         scrivi_registro(rows + nuovi)
         stampa_pick(nuovi, gia)
