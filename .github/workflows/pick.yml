@@ -24,6 +24,8 @@ jobs:
       url: ${{ steps.riprova.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main   # l'ultima versione, non quella del momento in cui il controllo e stato chiesto
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -35,7 +37,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add pick.csv wallet_vincenti.json
-          git diff --cached --quiet || (git commit -m "Aggiorna registro" && git push)
+          git diff --cached --quiet || (git commit -m "Aggiorna registro" && (git push || (git pull --rebase && git push)))
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
