@@ -40,10 +40,13 @@ import campionati
 # ====================== CONFIGURAZIONE ======================
 
 # Selezione wallet
-REGOLE = "2"                 # versione del metodo: cambiarla fa ripartire il conteggio dei pick
+REGOLE = "3"                 # versione del metodo: cambiarla fa ripartire il conteggio dei pick
 N_CANDIDATI = 300            # quanti wallet prendere dalla classifica sports di sempre
 N_CANDIDATI_MESE = 500       # quanti dalla classifica dell'ultimo mese
 MAX_GIORNI_FERMO = 14        # esclude chi non scommette da piu di N giorni
+MAX_QUOTA_LIVE = 0.25        # esclude chi piazza piu del 25% delle puntate a partita iniziata
+MAX_QUOTA_DOPPI = 0.10       # esclude chi punta su entrambi i lati in piu del 10% dei mercati
+MIN_PARTITE_CON_ORARIO = 30  # servono abbastanza partite con orario noto per giudicare lo stile
 MIN_POSIZIONI = 80           # posizioni chiuse minime per considerare un wallet
 MIN_COSTO_POSIZIONE = 10     # USD: ignora posizioni micro
 MIN_ROI_LUNGO = 0.03         # ROI minimo sulle ultime 500 posizioni chiuse (3%)
@@ -65,6 +68,11 @@ MARGINE_SICUREZZA = 0.03     # quota minima = quota equa x (1 + margine)
 PUNTATA_FISSA_EURO = 5       # puntata suggerita, sempre fissa
 MAX_PICK_PER_RUN = 10
 
+# Regola di stop
+PICK_PER_GIUDIZIO = 100      # pick chiusi con CLV dopo cui si decide
+CLV_STOP = 0.5               # centesimi: sotto, il metodo non ha vantaggio
+CLV_BUONO = 1.5              # centesimi: sopra, segnale positivo
+
 # Tecnico
 DATA_API = "https://data-api.polymarket.com"
 GAMMA_API = "https://gamma-api.polymarket.com"
@@ -81,7 +89,7 @@ COLONNE = [
     "elite_stessa_parte", "elite_altra_parte", "usd_elite",
     "condition_id", "outcome_index", "stato", "pnl_carta_unita",
     "quota_snai_giocata", "puntata_euro", "pnl_reale_euro",
-    "sport", "paese", "campionato", "regole",
+    "sport", "paese", "campionato", "regole", "token", "prezzo_chiusura",
 ]
 
 # ====================== HTTP ======================
@@ -238,7 +246,9 @@ def valuta_wallet(addr):
     validi = [cp for cp in map(costo_e_pnl, pos) if cp[0] >= MIN_COSTO_POSIZIONE]
     ultima = max((num(x.get("last_event_at")) for x in pos), default=0)
     info = {"posizioni_lette": len(pos), "posizioni_valide": len(validi),
-            "giorni_fermo": (time.time() - ultima) / 86400}
+            "giorni_fermo": (time.time() - ultima) / 86400,
+            "puntate": [(x.get("condition_id"), x.get("outcome_index"), num(x.get("first_entry_at")))
+                        for x in pos if x.get("condition_id")]}
     if len(validi) < MIN_POSIZIONI:
         return None, info
     costo = sum(c for c, _ in validi)
@@ -270,6 +280,7 @@ def aggiorna_wallet():
         sys.exit(1)
     print(f"Ricalcolo wallet vincenti: analizzo {len(cands)} candidati, servono alcuni minuti...")
     elite, scartati, fermi, senza_campi = {}, 0, 0, 0
+    puntate = {}
     non_letti, errori_di_fila = 0, 0
     esecutore = ThreadPoolExecutor(LETTURE_PARALLELE)
     try:
@@ -294,6 +305,7 @@ def aggiorna_wallet():
             else:
                 stats["nome"] = campo(r, "user_name", "userName", "name", "pseudonym", default="")
                 elite[addr] = stats
+                puntate[addr] = info["puntate"]
             if i % 50 == 0:
                 print(f"  {i}/{len(cands)} analizzati, {len(elite)} promossi")
             if i == 20 and senza_campi >= 15:
@@ -302,14 +314,64 @@ def aggiorna_wallet():
                 sys.exit(1)
     finally:
         esecutore.shutdown(wait=False, cancel_futures=True)
+    elite, non_tipster = solo_tipster(elite, puntate)
     with open(FILE_WALLET, "w", encoding="utf-8") as f:
         json.dump({"aggiornato": ora().isoformat(), "regole": REGOLE, "wallet": elite}, f, indent=1)
-    print(f"Wallet vincenti: {len(elite)} (scartati {scartati}, bravi ma fermi {fermi}). "
+    print(f"Wallet vincenti: {len(elite)} (scartati {scartati}, bravi ma fermi {fermi}, "
+          f"scommesse live o su entrambi i lati {non_tipster}). "
           f"Salvati in {os.path.basename(FILE_WALLET)}")
     if non_letti:
         print(f"Attenzione: {non_letti} wallet non letti per errori di rete. "
               "Per riprovare: python scommesse.py wallet")
     return elite
+
+
+def orari_partite(conds):
+    """Ora di inizio (timestamp) dei mercati sportivi, letta da Gamma a gruppi di 50."""
+    conds = sorted(set(conds))
+
+    def lotto(cs):
+        out = {}
+        for m in righe(get(f"{GAMMA_API}/markets", {"condition_ids": cs, "closed": "true", "limit": 100})):
+            ev = (m.get("events") or [{}])[0]
+            inizio = parse_dt(m.get("gameStartTime") or ev.get("startTime"))
+            if inizio and m.get("gameStartTime"):
+                out[m.get("conditionId")] = inizio.timestamp()
+        return out
+
+    orari = {}
+    with ThreadPoolExecutor(LETTURE_PARALLELE) as ex:
+        for r in ex.map(lotto, [conds[i:i + 50] for i in range(0, len(conds), 50)]):
+            orari.update(r)
+    return orari
+
+
+def solo_tipster(elite, puntate):
+    """Tiene chi scommette prima della partita e da una parte sola, come un tipster.
+
+    Chi gioca soprattutto live, o compra entrambi i lati per guadagnare sul movimento del prezzo,
+    possiede le squadre per motivi che non sono una previsione del risultato.
+    """
+    print(f"Controllo lo stile di gioco di {len(elite)} scommettitori...")
+    orari = orari_partite(c for v in puntate.values() for c, _, _ in v)
+    tenuti, esclusi = {}, 0
+    for addr, stats in elite.items():
+        lati, prima, dopo = {}, 0, 0
+        for c, idx, entrata in puntate.get(addr, []):
+            lati.setdefault(c, set()).add(idx)
+            if c in orari and entrata:
+                if entrata >= orari[c]:
+                    dopo += 1
+                else:
+                    prima += 1
+        doppi = sum(len(v) > 1 for v in lati.values()) / len(lati) if lati else 1
+        live = dopo / (prima + dopo) if prima + dopo else 1
+        stats["quota_live"], stats["quota_doppi"] = round(live, 3), round(doppi, 3)
+        if prima + dopo >= MIN_PARTITE_CON_ORARIO and live <= MAX_QUOTA_LIVE and doppi <= MAX_QUOTA_DOPPI:
+            tenuti[addr] = stats
+        else:
+            esclusi += 1
+    return tenuti, esclusi
 
 
 def carica_wallet(forza=False):
@@ -464,6 +526,7 @@ def genera_pick(mercati, presenze):
                 "elite_stessa_parte": n, "elite_altra_parte": tot - n,
                 "usd_elite": round(sum(q * prezzo for q in lati[idx].values())),
                 "condition_id": cond, "outcome_index": idx, "stato": "aperto",
+                "token": m["token"][idx] if len(m["token"]) == 2 else "", "prezzo_chiusura": "",
                 "pnl_carta_unita": "", "quota_snai_giocata": "", "puntata_euro": "", "pnl_reale_euro": "",
                 "sport": m["sport"], "paese": m["paese"], "campionato": m["campionato"],
                 "regole": REGOLE,
@@ -522,6 +585,38 @@ def prezzi_finali(conds):
     return finali
 
 
+def prezzo_chiusura(r):
+    """Prezzo dello stesso esito un minuto prima dell'inizio: serve a misurare il CLV."""
+    try:
+        token = r.get("token")
+        if not token:
+            m = []
+            for chiuso in ("true", "false"):
+                m += [x for x in righe(get(f"{GAMMA_API}/markets", {"condition_ids": [r["condition_id"]],
+                                                                       "closed": chiuso}))
+                      if x.get("conditionId") == r["condition_id"]]
+            token = lista_json(m[0].get("clobTokenIds"))[int(r["outcome_index"])] if m else ""
+            r["token"] = token
+        inizio = parse_dt(r["inizio_utc"]).timestamp() - 60
+        d = righe(get(f"{DATA_API}/v2/prices-history", {"token_id": token, "start": int(inizio - 6 * 3600),
+                                                         "end": int(inizio), "bucket_seconds": 300, "limit": 1000}))
+        # i punti con resolution_seconds 0 sono istantanee aggiunte in coda (anche il prezzo finale): si scartano
+        d = sorted((x for x in d if x.get("timestamp", 0) <= inizio and x.get("resolution_seconds")),
+                   key=lambda x: x["timestamp"])
+        return num(d[-1]["price"]) if d else None
+    except (ErroreConnessione, RuntimeError, IndexError, ValueError, AttributeError):
+        return None
+
+
+def clv(chiusi):
+    """CLV medio in centesimi e conteggi a favore / contro."""
+    d = [num(r["prezzo_chiusura"]) - num(r["prezzo_pm"]) for r in chiusi if r.get("prezzo_chiusura") not in ("", None)]
+    if not d:
+        return None
+    return {"n": len(d), "medio": 100 * sum(d) / len(d),
+            "favore": sum(x > 0.005 for x in d), "contro": sum(x < -0.005 for x in d)}
+
+
 def aggiorna_esiti(rows):
     soglia = ora() - timedelta(hours=3)
     aperti = [r for r in rows if r["stato"] == "aperto" and (parse_dt(r["inizio_utc"]) or ora()) < soglia]
@@ -538,6 +633,11 @@ def aggiorna_esiti(rows):
                 r["stato"], r["pnl_carta_unita"] = "perso", -1
             else:
                 r["stato"], r["pnl_carta_unita"] = "annullato", 0
+    for r in rows:
+        if not r.get("prezzo_chiusura") and (parse_dt(r["inizio_utc"]) or ora()) < ora() - timedelta(minutes=5):
+            p = prezzo_chiusura(r)
+            if p is not None:
+                r["prezzo_chiusura"] = round(p, 4)
     for r in rows:
         q, s = num(r.get("quota_snai_giocata")), num(r.get("puntata_euro"))
         if q > 1 and s > 0 and r["stato"] in ("vinto", "perso", "annullato"):
@@ -565,8 +665,24 @@ def statistiche(rows):
         st = sum(num(r["puntata_euro"]) for r in giocati)
         pr = sum(num(r["pnl_reale_euro"]) for r in giocati)
         print(f"Reale su SNAI: {len(giocati)} giocate, puntato {st:.0f} euro, risultato {pr:+.2f} euro (ROI {pr / st:+.1%})")
-    if n < 300:
-        print(f"Attenzione: con {n} pick il risultato e ancora dominato dalla varianza (servono almeno 300).")
+    c = clv(chiusi)
+    if c:
+        print(f"CLV (prezzo all'inizio meno prezzo del pick): {c['medio']:+.2f} centesimi in media, "
+              f"{c['favore']} a favore, {c['contro']} contro")
+    print(giudizio(chiusi))
+
+
+def giudizio(chiusi):
+    """Regola di stop: dopo PICK_PER_GIUDIZIO pick si decide in base al CLV."""
+    c = clv(chiusi)
+    n = c["n"] if c else 0
+    if n < PICK_PER_GIUDIZIO:
+        return f"Giudizio dopo {PICK_PER_GIUDIZIO} pick con CLV misurato (ora {n})."
+    if c["medio"] <= CLV_STOP:
+        return "STOP: dopo 100 pick il mercato non da ragione agli scommettitori seguiti. Il metodo non ha vantaggio."
+    if c["medio"] >= CLV_BUONO:
+        return "Segnale positivo: il prezzo si muove a favore dei pick. Si puo continuare, ancora su carta."
+    return "Incerto: il vantaggio misurato e troppo piccolo per coprire il margine del bookmaker."
 
 
 # ====================== 5. DIAGNOSI ======================

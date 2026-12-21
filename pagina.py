@@ -31,6 +31,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,san
 main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:22px;margin:0}h2{font-size:17px;margin:28px 0 10px}
 p{margin:6px 0}.muto{color:var(--muto);font-size:14px}
+.giudizio{font-weight:600}
 .iniziata{opacity:.6}.iniziata .quota,.iniziata .muto.favore{display:none}
 .stato{display:none;font-weight:600;color:var(--muto)}.iniziata .stato{display:block}
 .card{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:16px;margin:12px 0}
@@ -102,12 +103,18 @@ def pagina(rows, adesso, n_wallet, esempio=False):
     if chiusi:
         vinti = sum(r["stato"] == "vinto" for r in chiusi)
         roi = sum(s.num(r["pnl_carta_unita"]) for r in chiusi) / len(chiusi) * 100
-        riassunto = (f"<p>{len(chiusi)} pick chiusi su 300, {vinti} vinti. "
+        riassunto = (f"<p>{len(chiusi)} pick chiusi, {vinti} vinti. "
                      f"Rendimento su carta: <b>{'+' if roi >= 0 else ''}{it(roi, 1)}%</b></p>")
-        if len(chiusi) < 300:
-            riassunto += '<p class="muto">Sotto i 300 pick il risultato dipende ancora molto dal caso.</p>'
+        c = s.clv(chiusi)
+        if c:
+            riassunto += (f"<p>CLV: <b>{'+' if c['medio'] >= 0 else ''}{it(c['medio'], 2)} centesimi</b> "
+                          f"({c['favore']} a favore, {c['contro']} contro)</p>")
+        riassunto += f'<p class="giudizio">{escape(s.giudizio(chiusi))}</p>'
+        riassunto += ('<p class="muto">Il CLV dice se dopo il pick il prezzo si e mosso nella nostra direzione. '
+                      'Conta piu del rendimento, che con pochi pick dipende dal caso.</p>')
     else:
-        riassunto = '<p class="muto">Nessun pick chiuso. Ne servono almeno 300 per giudicare il metodo.</p>'
+        riassunto = (f'<p class="muto">Nessun pick chiuso con le regole attuali. '
+                     f'Il giudizio arriva dopo {s.PICK_PER_GIUDIZIO} pick.</p>')
     ultimi = "".join(
         f'<li><span>{escape(r["giocata_snai"])}{spiegazione(r)}<br><span class="muto">{escape(r["evento"])}<br>{escape(campionati.etichetta(r))}{vecchie(r)}</span></span>'
         f'<b class="{r["stato"]}">{r["stato"].capitalize()}</b></li>'
@@ -144,6 +151,7 @@ def righe_esempio(adesso):
         return {"inizio_utc": (adesso + timedelta(hours=ore)).strftime("%Y-%m-%d %H:%M"), "evento": evento,
                 "giocata_snai": giocata, "prezzo_pm": prezzo, "quota_min_snai": quota, "elite_stessa_parte": favore,
                 "elite_altra_parte": 0, "stato": stato, "pnl_carta_unita": pnl, "regole": s.REGOLE,
+                "prezzo_chiusura": prezzo + 0.01 if stato != "aperto" else "",
                 "mercato": mercato, "esito_polymarket": esito,
                 "sport": "Calcio", "paese": "Spagna", "campionato": "Copa del Rey"}
     return [riga(-1, "Squadra I vs. Squadra L", "Vince Squadra I", 0.5, 2.06, mercato="Squadra I vs. Squadra L"),
